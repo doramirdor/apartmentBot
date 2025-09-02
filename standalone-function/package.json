@@ -1,0 +1,22 @@
+{
+  "name": "stuy-apartments-standalone",
+  "version": "1.0.0",
+  "description": "Standalone function for Stuyvesant Town apartments",
+  "main": "index.js",
+  "dependencies": {
+    "node-fetch": "^2.6.9",
+    "nodemailer": "^6.9.9",
+    "googleapis": "^128.0.0",
+    "dotenv": "^16.3.1",
+    "@google-cloud/storage": "^7.15.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "scripts": {
+    "test-email": "node test-email.js",
+    "test-email:smtp": "node test-email.js \"$npm_config_email\" smtp",
+    "test-email:api": "node test-email.js \"$npm_config_email\" api",
+    "test-email:ethereal": "node test-email.js \"$npm_config_email\" test"
+  }
+} 

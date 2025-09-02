@@ -1,0 +1,30 @@
+{
+  "name": "@stuy/functions",
+  "version": "0.0.0",
+  "scripts": {
+    "test": "sst bind vitest",
+    "typecheck": "tsc -noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "deploy:gcp": "gcloud functions deploy stuy-apartments-cron --runtime nodejs20 --trigger-http --entry-point=gcpHandler --region=us-central1 --project=apartments-454516"
+  },
+  "devDependencies": {
+    "@tsconfig/node18": "^18.2.4",
+    "@types/aws-lambda": "^8.10.133",
+    "@types/node": "^20.17.25",
+    "@types/nodemailer": "^6.4.14",
+    "sst": "^2.40.1",
+    "vitest": "^1.2.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.509.0",
+    "@aws-sdk/client-ses": "^3.509.0",
+    "@google-cloud/functions-framework": "^3.4.6",
+    "@google-cloud/secret-manager": "^5.6.0",
+    "@google-cloud/storage": "^7.15.2",
+    "google-auth-library": "^9.7.0",
+    "googleapis": "^134.0.0",
+    "node-fetch": "^2.6.9",
+    "nodemailer": "^6.9.9",
+    "typescript": "^5.8.3"
+  }
+}

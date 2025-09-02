@@ -1,0 +1,47 @@
+steps:
+  # Deploy the cron function
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+      - 'functions'
+      - 'deploy'
+      - 'stuy-apartments-cron'
+      - '--gen2'
+      - '--runtime=nodejs20'
+      - '--region=us-central1'
+      - '--trigger-http'
+      - '--entry-point=cronHandler'
+      - '--source=packages/functions'
+      - '--allow-unauthenticated'
+      - '--set-env-vars=GCP_PROJECT_ID=${PROJECT_ID},IS_LOCAL=false'
+    id: 'deploy-cron-function'
+
+  # Deploy the API function 
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+      - 'functions'
+      - 'deploy'
+      - 'stuy-apartments-api'
+      - '--gen2'
+      - '--runtime=nodejs20'
+      - '--region=us-central1'
+      - '--trigger-http'
+      - '--entry-point=apiHandler'
+      - '--source=packages/functions'
+      - '--allow-unauthenticated'
+      - '--set-env-vars=GCP_PROJECT_ID=${PROJECT_ID},IS_LOCAL=false'
+    id: 'deploy-api-function'
+
+  # Create the Cloud Scheduler job to trigger the function every 15 minutes
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+      - 'scheduler'
+      - 'jobs'
+      - 'create'
+      - 'http'
+      - 'stuy-apartments-cron-job'
+      - '--schedule=*/15 * * * *'
+      - '--uri=https://us-central1-${PROJECT_ID}.cloudfunctions.net/stuy-apartments-cron'
+      - '--http-method=GET'
+      - '--attempt-deadline=540s'
+      - '--time-zone=America/New_York'
+    id: 'create-scheduler' 

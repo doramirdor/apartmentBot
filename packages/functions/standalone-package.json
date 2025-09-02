@@ -1,0 +1,9 @@
+{
+  "name": "stuy-apartments-standalone",
+  "version": "1.0.0",
+  "description": "Standalone function for Stuyvesant Town apartments",
+  "main": "standalone.js",
+  "dependencies": {
+    "node-fetch": "^2.6.9"
+  }
+} 
