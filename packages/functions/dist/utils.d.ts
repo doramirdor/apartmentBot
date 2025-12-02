@@ -7,8 +7,14 @@ interface UnitsData {
 export declare function findNewApartments(): Promise<{
     status: string;
     data: string;
+    recipient: any;
+} | {
+    status: string;
+    data: string;
+    recipient?: undefined;
 } | {
     status: string;
     data: UnitsData;
+    recipient?: undefined;
 }>;
 export {};

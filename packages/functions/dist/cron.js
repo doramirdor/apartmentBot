@@ -1,8 +1,11 @@
-import { findNewApartments } from "./utils";
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.handler = exports.gcpHandler = void 0;
+const utils_1 = require("./utils");
 // GCP Cloud Function handler
-export const gcpHandler = async (req, res) => {
+const gcpHandler = async (req, res) => {
     try {
-        const result = await findNewApartments();
+        const result = await (0, utils_1.findNewApartments)();
         res.status(200).send(result);
     }
     catch (error) {
@@ -10,8 +13,10 @@ export const gcpHandler = async (req, res) => {
         res.status(500).send({ error: 'Function execution failed' });
     }
 };
+exports.gcpHandler = gcpHandler;
 // Keep AWS handler for backwards compatibility
-export const handler = async () => {
-    await findNewApartments();
+const handler = async () => {
+    await (0, utils_1.findNewApartments)();
 };
+exports.handler = handler;
 //# sourceMappingURL=cron.js.map

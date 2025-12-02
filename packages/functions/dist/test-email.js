@@ -1,5 +1,8 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.testEmailHandler = void 0;
 // Test sending email with Gmail API
-export const testEmailHandler = async (req, res) => {
+const testEmailHandler = async (req, res) => {
     try {
         console.log("Starting email test function...");
         // Gmail API key provided
@@ -52,6 +55,7 @@ export const testEmailHandler = async (req, res) => {
         });
     }
 };
+exports.testEmailHandler = testEmailHandler;
 function createTestEmail(to) {
     const emailData = `From: "Apartment Finder Test" <amirdor@gmail.com>\r\n` +
         `To: ${to}\r\n` +

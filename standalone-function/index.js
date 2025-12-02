@@ -17,11 +17,11 @@ exports.apartmentTestHandler = async (req, res) => {
     console.log("Starting apartment test function...");
     
     // Get email recipient from query parameter or use default
-    const to = req.query.to || 'amirdor@gmail.com';
+    const to = req.query.to || 'andrabohm@gmail.com,Teri.birch@gmail.com';
     
     // Fetch apartment data directly
     const url =
-      "https://pd-di.beamliving.com/api/units?Bedrooms=2-3&bathrooms=2&Flex=false&page=0&itemsOnPage=21&PropertyName=Stuyvesant+Town_Peter+Cooper+Village";
+      "https://pd-di.beamliving.com/api/units?Bedrooms=2-3&bathrooms=2&Flex=false&page=0&itemsOnPage=21&PropertyName=Stuyvesant+Town_Peter+Cooper+Village&PriceMin=3500&PriceMax=8000";
     
     console.log("Fetching data from URL:", url);
     
@@ -286,7 +286,7 @@ async function sendWithGmailAPI(to, subject, textContent, htmlContent) {
     const clientId = process.env.GMAIL_CLIENT_ID;
     const clientSecret = process.env.GMAIL_CLIENT_SECRET;
     const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
-    const gmailUser = process.env.GMAIL_USER || 'amirdor@gmail.com';
+    const gmailUser = process.env.GMAIL_USER || 'andrabohm@gmail.com';
     
     // Check if we have necessary credentials
     if (!clientId || !clientSecret || !refreshToken) {

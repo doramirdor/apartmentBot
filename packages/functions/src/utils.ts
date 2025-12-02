@@ -18,8 +18,13 @@ const PROJECT_ID = process.env.GCP_PROJECT_ID || 'apartments-454516';
 
 export async function findNewApartments() {
   console.log("finding new units");
-  const url =
-    "https://pd-di.beamliving.com/api/units?Bedrooms=2-3&bathrooms=2&Flex=false&page=0&itemsOnPage=21&PropertyName=Stuyvesant+Town_Peter+Cooper+Village";
+  
+  // Check if this is a test to send all apartments (without price filter)
+  const sendAllForTest = process.env.SEND_ALL_FOR_TEST === 'true';
+  
+  const url = sendAllForTest
+    ? "https://pd-di.beamliving.com/api/units?Bedrooms=2&Flex=false&page=0&itemsOnPage=100&PropertyName=Stuyvesant+Town_Peter+Cooper+Village"
+    : "https://pd-di.beamliving.com/api/units?Bedrooms=2&Flex=false&page=0&itemsOnPage=21&PropertyName=Stuyvesant+Town_Peter+Cooper+Village&PriceMin=0&PriceMax=5900";
   const result = await fetch(url, {
     headers: {
       accept: "application/json",
@@ -38,8 +43,33 @@ export async function findNewApartments() {
     method: "GET",
   });
   const newData = (await result.json()) as UnitsData;
+  
+  // Filter by price to ensure max $5900 (API might not filter perfectly)
+  // Skip price filter if this is a test to send all apartments
+  if (!sendAllForTest) {
+    const MAX_PRICE = 5900;
+    if (newData.unitModels) {
+      newData.unitModels = newData.unitModels.filter((unit: Unit) => {
+        const price = unit.unitRates?.["12"] || unit.price || 0;
+        return price <= MAX_PRICE;
+      });
+      newData.count = newData.unitModels.length;
+    }
+  }
+  
   const previousData = (await readDataFromGCS(FILE_NAME)) as UnitsData | undefined;
   const newUnits = findNewUnits(previousData?.unitModels || [], newData.unitModels);
+
+  // Check if this is a test request to send all apartments
+  const testEmail = process.env.TEST_EMAIL || null;
+
+  if (sendAllForTest && newData.unitModels && newData.unitModels.length > 0) {
+    // Send all apartments for testing
+    const email = newData.unitModels.map(getUnitDataForEmail).join("\n----\n");
+    const recipientEmail = testEmail || 'Dr.daganor@gmail.com';
+    await sendEmail(`Test: All apartments found (${newData.unitModels.length} units)`, email, recipientEmail);
+    return { status: `Test email sent with ${newData.unitModels.length} units`, data: email, recipient: recipientEmail };
+  }
 
   const numNewUnits = newUnits.length;
   if (numNewUnits > 0) {
@@ -53,7 +83,7 @@ export async function findNewApartments() {
   return { status: "Nothing new found", data: newData };
 }
 
-async function sendEmail(subject: string, data: string) {
+async function sendEmail(subject: string, data: string, recipientEmail?: string) {
   try {
     // Get credentials from environment variables
     const gmailUser = process.env.GMAIL_USER || 'dor@get-zenith.com';
@@ -82,11 +112,11 @@ async function sendEmail(subject: string, data: string) {
     const tokens = await oauth2Client.refreshAccessToken();
     const accessToken = tokens.credentials.access_token;
     
-    // Create HTML version of the email
+    // Create HTML version of the email with better formatting
     const htmlContent = `
     <h1>New Apartment Units Found</h1>
     <p>The following new units were found in Stuyvesant Town:</p>
-    <pre>${data}</pre>
+    <pre style="white-space: pre-wrap; font-family: Arial, sans-serif;">${data}</pre>
     <p>Check <a href="https://www.stuytown.com/apartments">StuyTown website</a> for more details.</p>
     `;
     
@@ -96,10 +126,13 @@ async function sendEmail(subject: string, data: string) {
       auth: oauth2Client
     });
     
+    // Use provided recipient email or default to Dr.daganor@gmail.com
+    const toEmail = recipientEmail || 'Dr.daganor@gmail.com';
+    
     // Convert the email content to Base64 URL-safe string
     const rawEmail = Buffer.from(
       `From: "Stuy Apartment Finder" <${gmailUser}>\r\n` +
-      `To: amirdor@gmail.com\r\n` +
+      `To: ${toEmail}\r\n` +
       `Subject: ${subject}\r\n` +
       `Content-Type: text/html; charset=utf-8\r\n\r\n` +
       `${htmlContent}`
@@ -177,6 +210,11 @@ function getUnitDataForEmail(unit: Unit) {
   const virtualTourUrl = unit.virtualTourUrl || 'N/A';
   const incentives = unit.incentives?.join(", ") || 'None';
   
+  // Generate apartment URL for StuyTown website
+  const apartmentUrl = unit.unitSpk 
+    ? `https://www.stuytown.com/nyc-apartments-for-rent/unit/?unitSpk=${unit.unitSpk}` 
+    : 'https://www.stuytown.com/apartments';
+  
   return `
   ${neighborhood} - ${address}, Unit ${unitNumber}
   Bedrooms: ${bedrooms}
@@ -185,6 +223,7 @@ function getUnitDataForEmail(unit: Unit) {
   Finish: ${finish}
   Size: ${size} sqft
   Available Date: ${availableDate}
+  Apartment URL: ${apartmentUrl}
   Virtual Tour: ${virtualTourUrl}
   Incentives: ${incentives}
   Features: ${details}

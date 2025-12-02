@@ -1,6 +1,8 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.directTestHandler = void 0;
 // Direct test - no GCP services required
-export const directTestHandler = async (req, res) => {
-    var _a, _b;
+const directTestHandler = async (req, res) => {
     try {
         console.log("Starting direct test function...");
         // Fetch apartment data directly
@@ -24,7 +26,7 @@ export const directTestHandler = async (req, res) => {
         });
         // Parse the response
         const data = await result.json();
-        console.log(`Found ${((_a = data.unitModels) === null || _a === void 0 ? void 0 : _a.length) || 0} apartment units`);
+        console.log(`Found ${data.unitModels?.length || 0} apartment units`);
         // Process just one apartment as an example
         let sampleApartment = null;
         let formattedApartment = null;
@@ -35,7 +37,7 @@ export const directTestHandler = async (req, res) => {
         // Return the result
         res.status(200).send({
             message: 'Direct apartment API test successful',
-            totalUnits: ((_b = data.unitModels) === null || _b === void 0 ? void 0 : _b.length) || 0,
+            totalUnits: data.unitModels?.length || 0,
             sampleUnit: sampleApartment,
             formattedUnit: formattedApartment,
             time: new Date().toISOString()
@@ -49,22 +51,22 @@ export const directTestHandler = async (req, res) => {
         });
     }
 };
+exports.directTestHandler = directTestHandler;
 function formatApartmentData(unit) {
-    var _a, _b, _c, _d, _e, _f;
     if (!unit)
         return null;
-    const price = ((_a = unit.unitRates) === null || _a === void 0 ? void 0 : _a["12"]) || unit.price || 'N/A';
+    const price = unit.unitRates?.["12"] || unit.price || 'N/A';
     const size = unit.sqft || 'N/A';
-    const address = ((_b = unit.building) === null || _b === void 0 ? void 0 : _b.address) || 'N/A';
+    const address = unit.building?.address || 'N/A';
     const bedrooms = unit.bedrooms || 'N/A';
     const bathrooms = unit.bathrooms || 'N/A';
-    const neighborhood = ((_c = unit.property) === null || _c === void 0 ? void 0 : _c.name) || 'N/A';
-    const finish = ((_d = unit.finish) === null || _d === void 0 ? void 0 : _d.name) || 'N/A';
-    const details = ((_e = unit.amenities) === null || _e === void 0 ? void 0 : _e.map((amenity) => amenity.friendlyDescription).join(", ")) || 'N/A';
+    const neighborhood = unit.property?.name || 'N/A';
+    const finish = unit.finish?.name || 'N/A';
+    const details = unit.amenities?.map((amenity) => amenity.friendlyDescription).join(", ") || 'N/A';
     const availableDate = unit.availableDate ? new Date(unit.availableDate).toISOString().slice(0, 10) : 'N/A';
     const unitNumber = unit.unitNumber || 'N/A';
     const virtualTourUrl = unit.virtualTourUrl || 'N/A';
-    const incentives = ((_f = unit.incentives) === null || _f === void 0 ? void 0 : _f.join(", ")) || 'None';
+    const incentives = unit.incentives?.join(", ") || 'None';
     return `
   ${neighborhood} - ${address}, Unit ${unitNumber}
   Bedrooms: ${bedrooms}

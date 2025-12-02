@@ -1,11 +1,13 @@
 {
   "name": "@stuy/functions",
   "version": "0.0.0",
+  "main": "index.js",
   "scripts": {
     "test": "sst bind vitest",
     "typecheck": "tsc -noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "deploy:gcp": "gcloud functions deploy stuy-apartments-cron --runtime nodejs20 --trigger-http --entry-point=gcpHandler --region=us-central1 --project=apartments-454516"
+    "start": "functions-framework --target=cronHandler --source=dist",
+    "deploy:gcp": "gcloud functions deploy stuy-apartments-cron --gen2 --runtime nodejs20 --trigger-http --entry-point=cronHandler --region=us-central1 --source=. --project=apartments-454516"
   },
   "devDependencies": {
     "@tsconfig/node18": "^18.2.4",

@@ -1,6 +1,9 @@
-import { Storage } from '@google-cloud/storage';
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.testHandler = void 0;
+const storage_1 = require("@google-cloud/storage");
 // Simple test function that doesn't use Secret Manager
-export const testHandler = async (req, res) => {
+const testHandler = async (req, res) => {
     try {
         console.log("Starting test function...");
         // Log the environment for debugging
@@ -8,7 +11,7 @@ export const testHandler = async (req, res) => {
         console.log(`- GCP_PROJECT_ID: ${process.env.GCP_PROJECT_ID || 'apartments-454516'}`);
         console.log(`- IS_LOCAL: ${process.env.IS_LOCAL || 'false'}`);
         // Test GCS access
-        const storage = new Storage();
+        const storage = new storage_1.Storage();
         const bucketName = 'stuy-data-prod';
         // Test if bucket exists
         try {
@@ -68,20 +71,20 @@ export const testHandler = async (req, res) => {
         });
     }
 };
+exports.testHandler = testHandler;
 function getUnitDataForEmail(unit) {
-    var _a, _b, _c, _d, _e, _f;
-    const price = ((_a = unit.unitRates) === null || _a === void 0 ? void 0 : _a["12"]) || unit.price || 'N/A';
+    const price = unit.unitRates?.["12"] || unit.price || 'N/A';
     const size = unit.sqft || 'N/A';
-    const address = ((_b = unit.building) === null || _b === void 0 ? void 0 : _b.address) || 'N/A';
+    const address = unit.building?.address || 'N/A';
     const bedrooms = unit.bedrooms || 'N/A';
     const bathrooms = unit.bathrooms || 'N/A';
-    const neighborhood = ((_c = unit.property) === null || _c === void 0 ? void 0 : _c.name) || 'N/A';
-    const finish = ((_d = unit.finish) === null || _d === void 0 ? void 0 : _d.name) || 'N/A';
-    const details = ((_e = unit.amenities) === null || _e === void 0 ? void 0 : _e.map((amenity) => amenity.friendlyDescription).join(", ")) || 'N/A';
+    const neighborhood = unit.property?.name || 'N/A';
+    const finish = unit.finish?.name || 'N/A';
+    const details = unit.amenities?.map((amenity) => amenity.friendlyDescription).join(", ") || 'N/A';
     const availableDate = unit.availableDate ? new Date(unit.availableDate).toISOString().slice(0, 10) : 'N/A';
     const unitNumber = unit.unitNumber || 'N/A';
     const virtualTourUrl = unit.virtualTourUrl || 'N/A';
-    const incentives = ((_f = unit.incentives) === null || _f === void 0 ? void 0 : _f.join(", ")) || 'None';
+    const incentives = unit.incentives?.join(", ") || 'None';
     return `
   ${neighborhood} - ${address}, Unit ${unitNumber}
   Bedrooms: ${bedrooms}

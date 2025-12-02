@@ -1,6 +1,9 @@
-import * as nodemailer from 'nodemailer';
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.testNodemailerHandler = void 0;
+const nodemailer = require("nodemailer");
 // Test sending email with Nodemailer
-export const testNodemailerHandler = async (req, res) => {
+const testNodemailerHandler = async (req, res) => {
     try {
         console.log("Starting nodemailer test function...");
         // Recipient email from query parameter or default
@@ -52,4 +55,5 @@ This is just a test to verify email functionality.`,
         });
     }
 };
+exports.testNodemailerHandler = testNodemailerHandler;
 //# sourceMappingURL=test-nodemailer.js.map
